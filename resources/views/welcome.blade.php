@@ -38,14 +38,13 @@
                 <nav class="hidden md:flex items-center gap-8">
                     <a href="#fitur" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">Fitur Utama</a>
                     <a href="#solusi" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">Solusi Bisnis</a>
-                    <a href="{{ route('tentang') }}" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">Tentang Kami</a>
+                    <a href="#tentang" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">Tentang Kami</a>
                     <a href="#" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">Harga</a>
                 </nav>
 
                 <!-- Action Buttons -->
                 <div class="hidden sm:flex items-center gap-4">
-                    <a href="{{ route('login') }}" class="text-sm font-bold text-slate-700 hover:text-indigo-600 px-4 py-2.5 rounded-lg transition-colors">Masuk</a>
-                    <a href="{{ route('dashboard') }}" class="text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-150 transition-all hover:-translate-y-0.5">Coba Demo</a>
+                    <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden')" class="text-sm font-bold text-slate-700 hover:text-indigo-600 px-4 py-2.5 rounded-lg transition-colors cursor-pointer">Masuk</button>
                 </div>
 
                 <!-- Mobile Menu Button -->
@@ -62,10 +61,9 @@
             <div class="flex flex-col gap-4">
                 <a href="#fitur" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Fitur Utama</a>
                 <a href="#solusi" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Solusi Bisnis</a>
-                <a href="{{ route('tentang') }}" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Tentang Kami</a>
+                <a href="#tentang" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Tentang Kami</a>
                 <hr class="border-slate-100 my-1">
-                <a href="{{ route('login') }}" class="text-center font-bold text-slate-700 border border-slate-200 py-3 rounded-xl">Masuk</a>
-                <a href="{{ route('dashboard') }}" class="text-center font-bold text-white bg-indigo-600 py-3 rounded-xl shadow-lg shadow-indigo-100">Coba Demo</a>
+                <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden'); document.getElementById('mobile-menu').classList.add('hidden');" class="text-center font-bold text-slate-700 border border-slate-200 py-3 rounded-xl cursor-pointer">Masuk</button>
             </div>
         </div>
     </header>
@@ -97,18 +95,18 @@
 
                     <!-- CTAs -->
                     <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center px-8 py-4 bg-indigo-600 text-white font-extrabold text-base rounded-2xl shadow-xl shadow-indigo-250 hover:shadow-indigo-300 hover:bg-indigo-700 transition-all transform hover:-translate-y-1 gap-2">
+                        <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden')" class="inline-flex items-center justify-center px-8 py-4 bg-indigo-600 text-white font-extrabold text-base rounded-2xl shadow-xl shadow-indigo-250 hover:shadow-indigo-300 hover:bg-indigo-700 transition-all transform hover:-translate-y-1 gap-2 cursor-pointer">
                             <span>Mulai Coba Gratis</span>
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                             </svg>
-                        </a>
-                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-4 bg-white text-slate-700 font-extrabold text-base rounded-2xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all transform hover:-translate-y-1 gap-2 shadow-sm">
+                        </button>
+                        <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden')" class="inline-flex items-center justify-center px-8 py-4 bg-white text-slate-700 font-extrabold text-base rounded-2xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all transform hover:-translate-y-1 gap-2 shadow-sm cursor-pointer">
                             <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path>
                             </svg>
                             <span>Masuk Dashboard</span>
-                        </a>
+                        </button>
                     </div>
 
                     <!-- Client Trust / Statistics -->
@@ -303,6 +301,77 @@
         </div>
     </section>
 
+    <!-- Tentang Kami Section -->
+    <section id="tentang" class="py-20 bg-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+                <h2 class="text-xs font-black tracking-widest text-indigo-600 uppercase">Tentang Kami</h2>
+                <h3 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Kenali Lebih Dekat Kasir Manja</h3>
+                <p class="text-slate-600 font-medium">Sistem aplikasi kasir pintar yang dirancang khusus untuk memanjakan para pemilik usaha di Indonesia.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto space-y-8">
+                <!-- Overview Card -->
+                <div class="bg-white rounded-3xl border border-slate-150 shadow-sm p-8 space-y-8">
+                    <div class="flex flex-col sm:flex-row gap-6 items-start">
+                        <div class="w-16 h-16 bg-indigo-50 text-indigo-650 rounded-2xl flex items-center justify-center font-bold text-3xl shadow-sm">
+                            🏪
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            <h4 class="text-xl font-extrabold text-slate-900">Kasir Manja <span class="text-xs bg-indigo-55/10 text-indigo-600 border border-indigo-100 px-2 py-0.5 rounded-full font-bold uppercase ml-2">v1.0-Beta</span></h4>
+                            <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                                Kasir Manja adalah sistem aplikasi kasir pintar (Point of Sale) modern yang dirancang untuk mempermudah pencatatan transaksi, pengelolaan stok produk, dan pelaporan keuntungan harian bagi para pelaku UMKM, ritel, dan bisnis F&B di Indonesia. Mengusung nama "Manja", kami berkomitmen memanjakan para pemilik usaha dengan antarmuka yang sangat elegan, mudah digunakan, dan sistem analisis yang serba otomatis.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Technical Specs -->
+                    <div class="border-t border-slate-150 pt-8 space-y-4">
+                        <h4 class="font-extrabold text-slate-850 text-base">Spesifikasi Teknologi Sistem</h4>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center gap-3">
+                                <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-base shadow-sm">🚀</div>
+                                <div>
+                                    <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Framework Utama</span>
+                                    <span class="text-sm font-extrabold text-slate-800">Laravel 11.x (PHP)</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center gap-3">
+                                <div class="w-10 h-10 bg-rose-50 text-rose-550 rounded-xl flex items-center justify-center font-bold text-base shadow-sm">🎨</div>
+                                <div>
+                                    <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Antarmuka / Styling</span>
+                                    <span class="text-sm font-extrabold text-slate-800">Tailwind CSS v4.x & Vite</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center gap-3">
+                                <div class="w-10 h-10 bg-amber-50 text-amber-550 rounded-xl flex items-center justify-center font-bold text-base shadow-sm">🗄</div>
+                                <div>
+                                    <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Sistem Database</span>
+                                    <span class="text-sm font-extrabold text-slate-800">MySQL / MariaDB</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center gap-3">
+                                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center font-bold text-base shadow-sm">📱</div>
+                                <div>
+                                    <span class="block text-xs text-slate-400 font-bold uppercase tracking-wider">Desain Responsif</span>
+                                    <span class="text-sm font-extrabold text-slate-800">Mendukung Mobile & Tablet</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mission -->
+                    <div class="border-t border-slate-150 pt-8 space-y-4">
+                        <h4 class="font-extrabold text-slate-850 text-base">Misi Kami</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                            Mendigitalisasikan dan memberdayakan jutaan pelaku usaha kecil hingga menengah agar memiliki pencatatan keuangan yang transparan, mudah digunakan tanpa perlu keahlian akuntansi mendalam, serta meningkatkan produktivitas melalui solusi kasir modern.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -366,6 +435,46 @@
             </div>
         </div>
     </footer>
+
+    <!-- Google Login Popup Modal -->
+    <div id="google-login-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="document.getElementById('google-login-modal').classList.add('hidden')"></div>
+
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 space-y-6 transform transition-all">
+            <!-- Close Button -->
+            <button type="button" onclick="document.getElementById('google-login-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700 transition-colors text-sm font-bold">
+                ✕
+            </button>
+
+            <!-- Modal Header -->
+            <div class="text-center space-y-3">
+                <div class="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-sm border border-indigo-100">
+                    🏪
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk ke Kasir Manja</h3>
+                <p class="text-sm text-slate-500 font-medium">Gunakan akun Google Anda untuk masuk dengan cepat dan aman.</p>
+            </div>
+
+            <!-- Google Sign-In Button -->
+            <button type="button" class="w-full flex items-center justify-center gap-3 bg-white border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-xl py-4 px-6 transition-all hover:-translate-y-0.5 shadow-sm group cursor-pointer">
+                <!-- Google Logo SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                <span class="text-sm font-extrabold text-slate-700 group-hover:text-slate-900">Masuk dengan Google</span>
+            </button>
+
+            <!-- Footer Text -->
+            <p class="text-center text-[11px] text-slate-400 font-medium">
+                Dengan masuk, Anda menyetujui <a href="#" class="text-indigo-600 font-bold hover:underline">Syarat & Ketentuan</a> dan <a href="#" class="text-indigo-600 font-bold hover:underline">Kebijakan Privasi</a> Kasir Manja.
+            </p>
+        </div>
+    </div>
 
     <!-- Mobile menu toggle script -->
     <script>

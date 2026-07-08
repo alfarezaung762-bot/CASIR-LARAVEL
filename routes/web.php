@@ -5,8 +5,9 @@ use Illuminate\Support\Facades\DB;
 
 Route::view('/', 'welcome')->name('landing');
 Route::view('/dashboard', 'Dashboard.index')->name('dashboard');
-Route::view('/login', 'Dashboard.login')->name('login');
+Route::view('/login', 'Dashboard.admin.login')->name('login');
 Route::view('/tentang', 'Dashboard.tentang')->name('tentang');
+Route::view('/admin/settings', 'Dashboard.admin.settings')->name('admin.settings');
 
 Route::get('/cek-db', function () {
     try {
