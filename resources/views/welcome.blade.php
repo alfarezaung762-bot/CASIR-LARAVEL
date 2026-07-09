@@ -11,6 +11,9 @@
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
         body {
             font-family: 'Plus Jakarta Sans', 'Instrument Sans', sans-serif;
         }
@@ -57,13 +60,13 @@
         </div>
 
         <!-- Mobile Drawer Menu -->
-        <div class="hidden md:hidden border-t border-slate-100 bg-white px-4 py-6" id="mobile-menu">
-            <div class="flex flex-col gap-4">
+        <div class="md:hidden border-t border-slate-100 bg-white px-4 max-h-0 overflow-hidden opacity-0 transition-all duration-300 ease-in-out" id="mobile-menu">
+            <div class="flex flex-col gap-4 py-6">
                 <a href="#fitur" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Fitur Utama</a>
                 <a href="#solusi" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Solusi Bisnis</a>
                 <a href="#tentang" class="text-base font-semibold text-slate-700 hover:text-indigo-600">Tentang Kami</a>
                 <hr class="border-slate-100 my-1">
-                <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden'); document.getElementById('mobile-menu').classList.add('hidden');" class="text-center font-bold text-slate-700 border border-slate-200 py-3 rounded-xl cursor-pointer">Masuk</button>
+                <button type="button" onclick="document.getElementById('google-login-modal').classList.remove('hidden'); toggleMobileMenu();" class="text-center font-bold text-slate-700 border border-slate-200 py-3 rounded-xl cursor-pointer">Masuk</button>
             </div>
         </div>
     </header>
@@ -403,7 +406,7 @@
                 <div>
                     <h5 class="text-white font-bold text-sm mb-4">Perusahaan</h5>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="{{ route('tentang') }}" class="hover:text-white transition-colors">Tentang Kami</a></li>
+                        <li><a href="#tentang" class="hover:text-white transition-colors">Tentang Kami</a></li>
                         <li><a href="#" class="hover:text-white transition-colors">Karir</a></li>
                         <li><a href="#" class="hover:text-white transition-colors">Hubungi Kami</a></li>
                     </ul>
@@ -481,8 +484,21 @@
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');
 
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
+        function toggleMobileMenu() {
+            if (menu.classList.contains('max-h-0')) {
+                menu.classList.remove('max-h-0', 'opacity-0');
+                menu.classList.add('max-h-96', 'opacity-100');
+            } else {
+                menu.classList.remove('max-h-96', 'opacity-100');
+                menu.classList.add('max-h-0', 'opacity-0');
+            }
+        }
+
+        btn.addEventListener('click', toggleMobileMenu);
+
+        // Close mobile menu dropdown when clicking any section link
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', toggleMobileMenu);
         });
     </script>
 </body>
