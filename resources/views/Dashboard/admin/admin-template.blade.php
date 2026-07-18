@@ -34,7 +34,18 @@
         <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
             <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider px-3 mb-2">Menu Admin</div>
             
+            <!-- Dashboard Link -->
+            @if (Auth::guard('admin')->user()->is_mutlak || in_array('dashboard', Auth::guard('admin')->user()->accessible_pages ?? []))
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/10' : 'hover:bg-slate-800 hover:text-white' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            @endif
+
             <!-- Pengaturan Administrator Link -->
+            @if (Auth::guard('admin')->user()->is_mutlak || in_array('settings', Auth::guard('admin')->user()->accessible_pages ?? []))
             <a href="{{ route('admin.settings') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('admin.settings') ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/10' : 'hover:bg-slate-800 hover:text-white' }}">
                 <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -42,19 +53,15 @@
                 </svg>
                 <span>Pengaturan Admin</span>
             </a>
-
-            <!-- Tentang Web Link -->
-            <a href="{{ route('tentang') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('tentang') ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/10' : 'hover:bg-slate-800 hover:text-white' }}">
-                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <span>Tentang Web</span>
-            </a>
+            @endif
         </nav>
 
         <!-- Sidebar Footer Actions -->
         <div class="p-4 border-t border-slate-800 bg-slate-950 space-y-2">
-            <a href="{{ route('login') }}" class="flex items-center justify-center gap-2 w-full bg-rose-600/10 hover:bg-rose-600/20 border border-rose-600/20 transition-colors text-xs font-bold text-rose-400 py-3 rounded-xl">
+            <form action="{{ route('admin.logout') }}" method="POST" id="admin-logout-form" class="hidden">
+                @csrf
+            </form>
+            <a href="#" onclick="event.preventDefault(); document.getElementById('admin-logout-form').submit();" class="flex items-center justify-center gap-2 w-full bg-rose-600/10 hover:bg-rose-600/20 border border-rose-600/20 transition-colors text-xs font-bold text-rose-400 py-3 rounded-xl">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
                 </svg>
@@ -92,11 +99,13 @@
                 <!-- Admin Profile -->
                 <div class="flex items-center gap-3 pl-4 border-l border-slate-200">
                     <div class="text-right hidden sm:block">
-                        <span class="block text-sm font-extrabold text-slate-850">Super Admin</span>
-                        <span class="block text-[10px] text-rose-600 font-bold uppercase">Administrator</span>
+                        <span class="block text-sm font-extrabold text-slate-850">{{ Auth::guard('admin')->user()->name }}</span>
+                        <span class="block text-[10px] text-rose-600 font-bold uppercase">
+                            {{ Auth::guard('admin')->user()->is_mutlak ? 'Admin Mutlak' : 'Admin Kustom' }}
+                        </span>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-650 font-extrabold text-sm shadow-sm">
-                        🛡
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-650 font-extrabold text-xs shadow-sm">
+                        {{ strtoupper(substr(Auth::guard('admin')->user()->name, 0, 2)) }}
                     </div>
                 </div>
             </div>

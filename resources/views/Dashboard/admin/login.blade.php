@@ -94,14 +94,43 @@
                 <p class="text-sm text-slate-500 font-semibold">Silakan masukkan kredensial administrator untuk mengakses panel pengelolaan.</p>
             </div>
 
+            <!-- Error and Session Alerts -->
+            @if ($errors->any())
+                <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 flex gap-3 items-start text-rose-700 text-xs font-bold leading-relaxed">
+                    <span class="text-sm">⚠️</span>
+                    <div>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
+
+            @if (session('success'))
+                <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl p-4 flex gap-3 items-start text-xs font-bold leading-relaxed">
+                    <span class="text-sm">✅</span>
+                    <div>{{ session('success') }}</div>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="bg-rose-50 border border-rose-100 text-rose-700 rounded-2xl p-4 flex gap-3 items-start text-xs font-bold leading-relaxed">
+                    <span class="text-sm">⚠️</span>
+                    <div>{{ session('error') }}</div>
+                </div>
+            @endif
+
             <!-- Form -->
-            <form action="{{ route('admin.settings') }}" method="GET" class="space-y-6">
+            <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-6">
+                @csrf
                 <!-- Username / Email Input -->
                 <div class="space-y-2">
                     <label for="identity" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Username atau Email Admin</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">🛡</span>
-                        <input type="text" id="identity" name="identity" required placeholder="admin@kasirmanja.com" value="admin@kasirmanja.com"
+                        <input type="text" id="identity" name="identity" required placeholder="admin@kasirmanja.com" value="{{ old('identity', 'admin@kasirmanja.com') }}"
                             class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-600 focus:bg-white rounded-xl py-3.5 pl-11 pr-4 text-sm font-semibold outline-none transition-all placeholder:text-slate-400">
                     </div>
                 </div>
