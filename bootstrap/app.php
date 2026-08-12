@@ -11,7 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Redirect unauthenticated users to the appropriate login page
+        $middleware->redirectGuestsTo(function ($request) {
+            // If trying to access admin routes, redirect to admin login
+            if ($request->is('admin/*')) {
+                return route('login');
+            }
+            // Otherwise redirect to landing page (for user/employee routes)
+            return route('landing');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

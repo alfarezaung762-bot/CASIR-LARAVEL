@@ -42,7 +42,8 @@ class loginadmin extends Controller
             'password' => $password,
         ];
 
-        if (Auth::guard('admin')->attempt($credentials, $request->has('remember'))) {
+        // "Remember me" dinonaktifkan demi keamanan perangkat kasir bersama
+        if (Auth::guard('admin')->attempt($credentials)) {
             $request->session()->regenerate();
             $admin = Auth::guard('admin')->user();
 

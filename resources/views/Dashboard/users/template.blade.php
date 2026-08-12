@@ -148,6 +148,18 @@
         </div>
     </main>
 
+    <!-- Idle Auto-Logout Warning Modal -->
+    <div id="idle-warning-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center;">
+        <div style="background:white; border-radius:1.25rem; padding:2.5rem; max-width:420px; width:90%; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
+            <div style="width:64px; height:64px; background:#EEF2FF; border-radius:1rem; display:flex; align-items:center; justify-content:center; margin:0 auto 1.25rem; font-size:2rem;">⏰</div>
+            <h3 style="font-size:1.25rem; font-weight:800; color:#1E293B; margin-bottom:0.5rem;">Sesi Tidak Aktif</h3>
+            <p style="font-size:0.875rem; color:#64748B; margin-bottom:1.25rem;">Anda akan otomatis logout dalam <strong id="idle-countdown" style="color:#4F46E5; font-size:1.125rem;">60</strong> detik karena tidak ada aktivitas.</p>
+            <button onclick="resetIdleTimer()" style="background:linear-gradient(135deg,#4F46E5,#4338CA); color:white; border:none; padding:0.75rem 2rem; border-radius:0.75rem; font-weight:700; font-size:0.875rem; cursor:pointer; box-shadow:0 4px 12px rgba(79,70,229,0.3); transition:transform 0.15s;">
+                Tetap Login
+            </button>
+        </div>
+    </div>
+
     <script>
         function updateUserTime() {
             const timeSpan = document.getElementById('user-current-time');
@@ -159,6 +171,60 @@
         }
         updateUserTime();
         setInterval(updateUserTime, 1000);
+
+        // === IDLE AUTO-LOGOUT SYSTEM ===
+        // Waktu idle sebelum peringatan muncul (15 menit = 900000 ms)
+        const IDLE_TIMEOUT = 15 * 60 * 1000;
+        // Waktu countdown sebelum auto-logout (60 detik)
+        const COUNTDOWN_SECONDS = 60;
+
+        let idleTimer = null;
+        let countdownTimer = null;
+        let countdownValue = COUNTDOWN_SECONDS;
+
+        function showIdleWarning() {
+            const modal = document.getElementById('idle-warning-modal');
+            modal.style.display = 'flex';
+            countdownValue = COUNTDOWN_SECONDS;
+            document.getElementById('idle-countdown').textContent = countdownValue;
+
+            countdownTimer = setInterval(function() {
+                countdownValue--;
+                document.getElementById('idle-countdown').textContent = countdownValue;
+                if (countdownValue <= 0) {
+                    clearInterval(countdownTimer);
+                    // Auto-logout: submit the user logout form
+                    document.getElementById('user-logout-form').submit();
+                }
+            }, 1000);
+        }
+
+        function resetIdleTimer() {
+            // Hide warning modal
+            const modal = document.getElementById('idle-warning-modal');
+            modal.style.display = 'none';
+
+            // Clear existing timers
+            if (idleTimer) clearTimeout(idleTimer);
+            if (countdownTimer) clearInterval(countdownTimer);
+
+            // Start new idle timer
+            idleTimer = setTimeout(showIdleWarning, IDLE_TIMEOUT);
+        }
+
+        // Track user activity events
+        ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll', 'click'].forEach(function(event) {
+            document.addEventListener(event, function() {
+                // Only reset if warning is NOT showing
+                const modal = document.getElementById('idle-warning-modal');
+                if (modal.style.display === 'none' || modal.style.display === '') {
+                    resetIdleTimer();
+                }
+            }, { passive: true });
+        });
+
+        // Initialize idle timer on page load
+        resetIdleTimer();
     </script>
 </body>
 </html>

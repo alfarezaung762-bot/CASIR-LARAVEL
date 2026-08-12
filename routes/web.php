@@ -21,21 +21,24 @@ Route::get('/login', [loginadmin::class, 'showLoginForm'])->name('login');
 Route::post('/login', [loginadmin::class, 'login'])->name('admin.login.submit');
 Route::post('/logout', [loginadmin::class, 'logout'])->name('admin.logout');
 
-Route::get('/admin/dashboard', [loginadmin::class, 'dashboard'])->name('admin.dashboard');
-Route::get('/admin/settings', [loginadmin::class, 'settings'])->name('admin.settings');
-Route::post('/admin/settings/profile', [loginadmin::class, 'updateActiveProfile'])->name('admin.settings.profile');
-Route::post('/admin/settings/admins', [loginadmin::class, 'storeAdmin'])->name('admin.settings.admins.store');
-Route::put('/admin/settings/admins/{id}', [loginadmin::class, 'updateAdmin'])->name('admin.settings.admins.update');
-Route::delete('/admin/settings/admins/{id}', [loginadmin::class, 'destroyAdmin'])->name('admin.settings.admins.destroy');
+// Super Admin Protected Routes (requires admin login)
+Route::middleware('auth:admin')->group(function () {
+    Route::get('/admin/dashboard', [loginadmin::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/settings', [loginadmin::class, 'settings'])->name('admin.settings');
+    Route::post('/admin/settings/profile', [loginadmin::class, 'updateActiveProfile'])->name('admin.settings.profile');
+    Route::post('/admin/settings/admins', [loginadmin::class, 'storeAdmin'])->name('admin.settings.admins.store');
+    Route::put('/admin/settings/admins/{id}', [loginadmin::class, 'updateAdmin'])->name('admin.settings.admins.update');
+    Route::delete('/admin/settings/admins/{id}', [loginadmin::class, 'destroyAdmin'])->name('admin.settings.admins.destroy');
+});
 
-// User Admin & Employee Auth Routes
+// User Admin & Employee Auth Routes (public - no auth required)
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/login/employee', [AuthController::class, 'loginEmployee'])->name('login.employee.submit');
 Route::post('/user/logout', [AuthController::class, 'logout'])->name('user.logout');
 
-// User Admin & Kasir POS Routes
-Route::prefix('user')->group(function () {
+// User Admin & Kasir POS Routes (requires web or employee login)
+Route::middleware('auth:web,employee')->prefix('user')->group(function () {
     // POS Kasir (Semua Role)
     Route::get('/pos', [PosController::class, 'index'])->name('user.pos.index');
     Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('user.pos.checkout');
