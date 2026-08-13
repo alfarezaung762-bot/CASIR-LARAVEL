@@ -10,6 +10,7 @@ use App\Http\Controllers\UserAdmin\MenuController;
 use App\Http\Controllers\UserAdmin\PegawaiController;
 use App\Http\Controllers\UserAdmin\HistoryController;
 use App\Http\Controllers\UserAdmin\SettingController;
+use App\Http\Controllers\UserAdmin\CloudinaryController;
 
 // Landing & General Pages
 Route::view('/', 'welcome')->name('landing');
@@ -56,6 +57,10 @@ Route::middleware('auth:web,employee')->prefix('user')->group(function () {
     Route::post('/menu/{id}/refresh', [MenuController::class, 'manualRefreshStock'])->name('user.menu.refresh');
     Route::post('/menu/category', [MenuController::class, 'storeCategory'])->name('user.menu.category.store');
     Route::delete('/menu/category/{id}', [MenuController::class, 'destroyCategory'])->name('user.menu.category.destroy');
+
+    // Cloudinary Upload (Admin Toko Only)
+    Route::post('/cloudinary/upload', [CloudinaryController::class, 'upload'])->name('user.cloudinary.upload');
+    Route::post('/cloudinary/destroy', [CloudinaryController::class, 'destroy'])->name('user.cloudinary.destroy');
 
     // Pegawai Management (Admin Toko Only)
     Route::get('/pegawai', [PegawaiController::class, 'index'])->name('user.pegawai.index');

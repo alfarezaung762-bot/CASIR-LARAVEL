@@ -2,6 +2,96 @@
 
 @section('title', 'Kelola Menu & Kategori')
 
+@push('styles')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+    /* Photo Upload Component */
+    .photo-upload-zone {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1/1;
+        max-width: 200px;
+        border: 2px dashed #CBD5E1;
+        border-radius: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #F8FAFC;
+        overflow: hidden;
+    }
+    .photo-upload-zone:hover {
+        border-color: #6366F1;
+        background: #EEF2FF;
+    }
+    .photo-upload-zone.has-photo {
+        border-style: solid;
+        border-color: #6366F1;
+    }
+    .photo-upload-zone img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        inset: 0;
+    }
+    .photo-upload-zone .overlay-actions {
+        position: absolute;
+        inset: 0;
+        background: rgba(15,23,42,0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .photo-upload-zone:hover .overlay-actions {
+        opacity: 1;
+    }
+    .upload-progress-bar {
+        height: 4px;
+        background: #E2E8F0;
+        border-radius: 2px;
+        overflow: hidden;
+        width: 100%;
+    }
+    .upload-progress-bar .bar {
+        height: 100%;
+        background: linear-gradient(90deg, #6366F1, #818CF8);
+        border-radius: 2px;
+        transition: width 0.3s ease;
+    }
+
+    /* Cropper Modal */
+    .cropper-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(15,23,42,0.85);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+    .cropper-container-inner {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        max-width: 500px;
+        width: 100%;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
+    .cropper-container-inner img {
+        max-width: 100%;
+        display: block;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-8">
     <!-- Header Page Info -->
@@ -118,6 +208,9 @@
                                 </form>
                             </td>
                             <td class="p-4 text-right space-x-1">
+                                <button onclick="openEditModal({{ json_encode($item) }})" class="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg font-extrabold text-xs border border-indigo-200" title="Edit Menu">
+                                    ✏️ Edit
+                                </button>
                                 <form action="{{ route('user.menu.refresh', $item->id) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit" title="Pulihkan Stok ke Default" class="p-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg font-extrabold text-xs border border-amber-200">
@@ -146,44 +239,69 @@
     </div>
 </div>
 
-<!-- Modal Add Menu -->
+<!-- ================================================================ -->
+<!-- MODAL: Tambah Menu Baru -->
+<!-- ================================================================ -->
 <div id="modal-add-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-xl rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center border-b border-slate-150 pb-3">
             <h3 class="text-lg font-extrabold text-slate-900">+ Tambah Menu Baru</h3>
-            <button onclick="document.getElementById('modal-add-menu').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕</button>
+            <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕</button>
         </div>
 
-        <form action="{{ route('user.menu.store') }}" method="POST" class="space-y-4 text-xs font-semibold text-slate-700">
+        <form action="{{ route('user.menu.store') }}" method="POST" id="form-add-menu" class="space-y-4 text-xs font-semibold text-slate-700">
             @csrf
-            <div>
-                <label class="block mb-1">Nama Menu Produk *</label>
-                <input type="text" name="name" required placeholder="Misal: Kopi Manja Tubruk" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-            </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block mb-1">Kategori *</label>
-                    <select name="category_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->name }} ({{ strtoupper($cat->type) }})</option>
-                        @endforeach
-                    </select>
+            <!-- Foto Upload + Nama dalam satu baris -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Foto Upload Zone -->
+                <div class="sm:col-span-1">
+                    <label class="block mb-2 font-extrabold text-slate-800">Foto Produk</label>
+                    <div class="photo-upload-zone" id="add-photo-zone" onclick="document.getElementById('add-photo-input').click()">
+                        <div id="add-photo-placeholder" class="text-center p-3">
+                            <span class="text-3xl block mb-1">📷</span>
+                            <span class="text-[10px] text-slate-400 font-bold block">Klik untuk upload</span>
+                            <span class="text-[10px] text-slate-300 block">1:1 (Maks 2MB)</span>
+                        </div>
+                        <img id="add-photo-preview" class="hidden" alt="Preview">
+                        <div class="overlay-actions" id="add-photo-overlay" style="display:none">
+                            <button type="button" onclick="event.stopPropagation(); document.getElementById('add-photo-input').click()" class="px-2 py-1 bg-white/90 text-slate-700 rounded-lg text-[10px] font-bold">Ganti</button>
+                            <button type="button" onclick="event.stopPropagation(); removePhoto('add')" class="px-2 py-1 bg-rose-500 text-white rounded-lg text-[10px] font-bold">Hapus</button>
+                        </div>
+                    </div>
+                    <input type="file" id="add-photo-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handlePhotoSelect(event, 'add')">
+                    <input type="hidden" name="photo_url" id="add-photo-url">
+                    <!-- Upload Progress -->
+                    <div id="add-upload-status" class="mt-2 hidden">
+                        <div class="upload-progress-bar"><div class="bar" id="add-progress-bar" style="width:0%"></div></div>
+                        <span class="text-[10px] text-indigo-600 font-bold mt-1 block" id="add-upload-text">Mengupload...</span>
+                    </div>
                 </div>
-                <div>
-                    <label class="block mb-1">URL Foto (Opsional)</label>
-                    <input type="url" name="photo_url" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-                </div>
-            </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block mb-1 text-slate-500">Harga Modal / Cost Price (Hanya Admin) *</label>
-                    <input type="number" name="cost_price" required min="0" value="10000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
-                </div>
-                <div>
-                    <label class="block mb-1 text-rose-600 font-bold">Harga Jual / Sell Price *</label>
-                    <input type="number" name="sell_price" required min="0" value="18000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                <!-- Nama + Kategori -->
+                <div class="sm:col-span-2 space-y-3">
+                    <div>
+                        <label class="block mb-1">Nama Menu Produk *</label>
+                        <input type="text" name="name" required placeholder="Misal: Kopi Manja Tubruk" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1">Kategori *</label>
+                            <select name="category_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }} ({{ strtoupper($cat->type) }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-slate-500">Harga Modal / Cost Price *</label>
+                            <input type="number" name="cost_price" required min="0" value="10000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-rose-600 font-bold">Harga Jual / Sell Price *</label>
+                        <input type="number" name="sell_price" required min="0" value="18000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                    </div>
                 </div>
             </div>
 
@@ -222,10 +340,145 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-3">
-                <button type="button" onclick="document.getElementById('modal-add-menu').classList.add('hidden')" class="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold">Batal</button>
-                <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-600/20">Simpan Menu</button>
+                <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold">Batal</button>
+                <button type="submit" id="btn-add-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-600/20">Simpan Menu</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- MODAL: Edit Menu -->
+<!-- ================================================================ -->
+<div id="modal-edit-menu" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b border-slate-150 pb-3">
+            <h3 class="text-lg font-extrabold text-slate-900">✏️ Edit Menu</h3>
+            <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕</button>
+        </div>
+
+        <form id="form-edit-menu" method="POST" class="space-y-4 text-xs font-semibold text-slate-700">
+            @csrf
+            @method('PUT')
+
+            <!-- Foto Upload + Nama dalam satu baris -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Foto Upload Zone -->
+                <div class="sm:col-span-1">
+                    <label class="block mb-2 font-extrabold text-slate-800">Foto Produk</label>
+                    <div class="photo-upload-zone" id="edit-photo-zone" onclick="document.getElementById('edit-photo-input').click()">
+                        <div id="edit-photo-placeholder" class="text-center p-3">
+                            <span class="text-3xl block mb-1">📷</span>
+                            <span class="text-[10px] text-slate-400 font-bold block">Klik untuk upload</span>
+                            <span class="text-[10px] text-slate-300 block">1:1 (Maks 2MB)</span>
+                        </div>
+                        <img id="edit-photo-preview" class="hidden" alt="Preview">
+                        <div class="overlay-actions" id="edit-photo-overlay" style="display:none">
+                            <button type="button" onclick="event.stopPropagation(); document.getElementById('edit-photo-input').click()" class="px-2 py-1 bg-white/90 text-slate-700 rounded-lg text-[10px] font-bold">Ganti</button>
+                            <button type="button" onclick="event.stopPropagation(); removePhoto('edit')" class="px-2 py-1 bg-rose-500 text-white rounded-lg text-[10px] font-bold">Hapus</button>
+                        </div>
+                    </div>
+                    <input type="file" id="edit-photo-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handlePhotoSelect(event, 'edit')">
+                    <input type="hidden" name="photo_url" id="edit-photo-url">
+                    <!-- Upload Progress -->
+                    <div id="edit-upload-status" class="mt-2 hidden">
+                        <div class="upload-progress-bar"><div class="bar" id="edit-progress-bar" style="width:0%"></div></div>
+                        <span class="text-[10px] text-indigo-600 font-bold mt-1 block" id="edit-upload-text">Mengupload...</span>
+                    </div>
+                </div>
+
+                <!-- Nama + Kategori -->
+                <div class="sm:col-span-2 space-y-3">
+                    <div>
+                        <label class="block mb-1">Nama Menu Produk *</label>
+                        <input type="text" name="name" id="edit-name" required placeholder="Misal: Kopi Manja Tubruk" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1">Kategori *</label>
+                            <select name="category_id" id="edit-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }} ({{ strtoupper($cat->type) }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-slate-500">Harga Modal / Cost Price *</label>
+                            <input type="number" name="cost_price" id="edit-cost-price" required min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-rose-600 font-bold">Harga Jual / Sell Price *</label>
+                        <input type="number" name="sell_price" id="edit-sell-price" required min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block mb-1">Stok Saat Ini *</label>
+                    <input type="number" name="stock_qty" id="edit-stock-qty" required min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block mb-1">Stok Default (Pemulihan) *</label>
+                    <input type="number" name="stock_default_qty" id="edit-stock-default" required min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+            </div>
+
+            <!-- Auto Refresh Stock Toggle -->
+            <div class="p-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="auto_refresh_enabled" id="edit-auto-refresh" value="1" class="w-4 h-4 text-indigo-600 rounded">
+                        <span class="font-extrabold text-slate-800">Auto Refresh Stok Harian</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <label class="text-[11px] font-bold text-slate-600">Jam Refresh:</label>
+                        <input type="time" name="refresh_time" id="edit-refresh-time" value="00:00" class="px-2 py-1 bg-white border border-indigo-200 rounded-lg text-xs font-bold">
+                    </div>
+                </div>
+                <p class="text-[11px] text-indigo-900 leading-relaxed font-medium bg-white/80 p-2.5 rounded-xl border border-indigo-100">
+                    💡 <strong>Penjelasan Tooltip:</strong> <em>Jika aktif, stok akan otomatis kembali ke jumlah default setiap hari pada jam yang ditentukan.</em>
+                </p>
+            </div>
+
+            <div>
+                <label class="block mb-1">Deskripsi Menu (Opsional)</label>
+                <textarea name="description" id="edit-description" rows="2" placeholder="Penjelasan rasa, komposisi..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3">
+                <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold">Batal</button>
+                <button type="submit" id="btn-edit-submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-lg shadow-indigo-600/20">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- MODAL: Cropper (Crop 1:1) -->
+<!-- ================================================================ -->
+<div id="modal-cropper" class="hidden">
+    <div class="cropper-modal-overlay">
+        <div class="cropper-container-inner">
+            <div class="flex justify-between items-center mb-4">
+                <h4 class="text-sm font-extrabold text-slate-900">✂️ Crop Foto (1:1)</h4>
+                <button onclick="cancelCrop()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕</button>
+            </div>
+            <div style="max-height: 400px; overflow: hidden;">
+                <img id="cropper-image" src="" alt="Crop" style="max-width:100%">
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <div class="flex gap-2">
+                    <button type="button" onclick="cropperInstance.rotate(-90)" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-200">↺ Putar</button>
+                    <button type="button" onclick="cropperInstance.reset()" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-200">↻ Reset</button>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="cancelCrop()" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">Batal</button>
+                    <button type="button" onclick="applyCrop()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-extrabold hover:bg-indigo-700 shadow-lg shadow-indigo-600/20">Terapkan & Upload</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -260,4 +513,250 @@
         </form>
     </div>
 </div>
+
+<!-- Cropper.js Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+<script>
+    // ==============================
+    // State Management
+    // ==============================
+    let cropperInstance = null;
+    let currentUploadTarget = 'add'; // 'add' or 'edit'
+    const UPLOAD_URL = "{{ route('user.cloudinary.upload') }}";
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
+    // ==============================
+    // Photo Upload Handlers
+    // ==============================
+    function handlePhotoSelect(event, target) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Validate file type
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            alert('Format file tidak didukung. Gunakan JPG, PNG, atau WebP.');
+            event.target.value = '';
+            return;
+        }
+
+        // Validate file size
+        if (file.size > MAX_FILE_SIZE) {
+            alert('Ukuran file terlalu besar. Maksimal 2MB.');
+            event.target.value = '';
+            return;
+        }
+
+        currentUploadTarget = target;
+
+        // Read file and open cropper
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            openCropper(e.target.result);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function openCropper(imageSrc) {
+        const modal = document.getElementById('modal-cropper');
+        const img = document.getElementById('cropper-image');
+
+        // Destroy existing cropper
+        if (cropperInstance) {
+            cropperInstance.destroy();
+            cropperInstance = null;
+        }
+
+        img.src = imageSrc;
+        modal.classList.remove('hidden');
+
+        // Initialize Cropper.js after image loads
+        img.onload = function() {
+            cropperInstance = new Cropper(img, {
+                aspectRatio: 1,
+                viewMode: 2,
+                dragMode: 'move',
+                autoCropArea: 0.9,
+                responsive: true,
+                guides: true,
+                center: true,
+                highlight: true,
+                background: true,
+                cropBoxResizable: true,
+                cropBoxMovable: true,
+            });
+        };
+    }
+
+    function cancelCrop() {
+        if (cropperInstance) {
+            cropperInstance.destroy();
+            cropperInstance = null;
+        }
+        document.getElementById('modal-cropper').classList.add('hidden');
+        // Reset file input
+        document.getElementById(currentUploadTarget + '-photo-input').value = '';
+    }
+
+    function applyCrop() {
+        if (!cropperInstance) return;
+
+        // Get cropped canvas with 1:1 ratio, max 800x800px
+        const canvas = cropperInstance.getCroppedCanvas({
+            width: 800,
+            height: 800,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+        });
+
+        const base64 = canvas.toDataURL('image/jpeg', 0.85);
+
+        // Close cropper modal
+        cropperInstance.destroy();
+        cropperInstance = null;
+        document.getElementById('modal-cropper').classList.add('hidden');
+
+        // Show preview immediately
+        setPhotoPreview(currentUploadTarget, base64);
+
+        // Upload to Cloudinary
+        uploadToCloudinary(base64, currentUploadTarget);
+    }
+
+    function setPhotoPreview(target, src) {
+        const zone = document.getElementById(target + '-photo-zone');
+        const preview = document.getElementById(target + '-photo-preview');
+        const placeholder = document.getElementById(target + '-photo-placeholder');
+        const overlay = document.getElementById(target + '-photo-overlay');
+
+        preview.src = src;
+        preview.classList.remove('hidden');
+        placeholder.style.display = 'none';
+        overlay.style.display = 'flex';
+        zone.classList.add('has-photo');
+    }
+
+    function removePhoto(target) {
+        const zone = document.getElementById(target + '-photo-zone');
+        const preview = document.getElementById(target + '-photo-preview');
+        const placeholder = document.getElementById(target + '-photo-placeholder');
+        const overlay = document.getElementById(target + '-photo-overlay');
+        const urlInput = document.getElementById(target + '-photo-url');
+        const fileInput = document.getElementById(target + '-photo-input');
+        const statusEl = document.getElementById(target + '-upload-status');
+
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.style.display = 'block';
+        overlay.style.display = 'none';
+        zone.classList.remove('has-photo');
+        urlInput.value = '';
+        fileInput.value = '';
+        statusEl.classList.add('hidden');
+    }
+
+    function uploadToCloudinary(base64, target) {
+        const statusEl = document.getElementById(target + '-upload-status');
+        const progressBar = document.getElementById(target + '-progress-bar');
+        const uploadText = document.getElementById(target + '-upload-text');
+        const submitBtn = document.getElementById('btn-' + target + '-submit');
+
+        // Show progress
+        statusEl.classList.remove('hidden');
+        progressBar.style.width = '20%';
+        uploadText.textContent = 'Mengupload ke Cloudinary...';
+        uploadText.className = 'text-[10px] text-indigo-600 font-bold mt-1 block';
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+        // Animate progress
+        let progress = 20;
+        const progressInterval = setInterval(() => {
+            if (progress < 85) {
+                progress += Math.random() * 10;
+                progressBar.style.width = Math.min(progress, 85) + '%';
+            }
+        }, 300);
+
+        fetch(UPLOAD_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': CSRF_TOKEN,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ image: base64 }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            clearInterval(progressInterval);
+            if (data.success) {
+                progressBar.style.width = '100%';
+                uploadText.textContent = '✓ Upload berhasil!';
+                uploadText.className = 'text-[10px] text-emerald-600 font-bold mt-1 block';
+                document.getElementById(target + '-photo-url').value = data.url;
+
+                // Hide progress after a short delay
+                setTimeout(() => {
+                    statusEl.classList.add('hidden');
+                }, 2000);
+            } else {
+                progressBar.style.width = '0%';
+                uploadText.textContent = '✗ Gagal: ' + data.message;
+                uploadText.className = 'text-[10px] text-rose-600 font-bold mt-1 block';
+            }
+        })
+        .catch(err => {
+            clearInterval(progressInterval);
+            progressBar.style.width = '0%';
+            uploadText.textContent = '✗ Error koneksi. Coba lagi.';
+            uploadText.className = 'text-[10px] text-rose-600 font-bold mt-1 block';
+            console.error('Cloudinary upload error:', err);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        });
+    }
+
+    // ==============================
+    // Modal Handlers
+    // ==============================
+    function closeAddModal() {
+        document.getElementById('modal-add-menu').classList.add('hidden');
+        removePhoto('add');
+        document.getElementById('form-add-menu').reset();
+    }
+
+    function openEditModal(item) {
+        const form = document.getElementById('form-edit-menu');
+        form.action = '/user/menu/' + item.id;
+
+        document.getElementById('edit-name').value = item.name;
+        document.getElementById('edit-category').value = item.category_id;
+        document.getElementById('edit-cost-price').value = parseFloat(item.cost_price);
+        document.getElementById('edit-sell-price').value = parseFloat(item.sell_price);
+        document.getElementById('edit-stock-qty').value = item.stock_qty;
+        document.getElementById('edit-stock-default').value = item.stock_default_qty;
+        document.getElementById('edit-auto-refresh').checked = item.auto_refresh_enabled;
+        document.getElementById('edit-refresh-time').value = item.refresh_time ? item.refresh_time.substring(0, 5) : '00:00';
+        document.getElementById('edit-description').value = item.description || '';
+        document.getElementById('edit-photo-url').value = item.photo_url || '';
+
+        // Set photo preview if exists
+        if (item.photo_url) {
+            setPhotoPreview('edit', item.photo_url);
+        } else {
+            removePhoto('edit');
+        }
+
+        document.getElementById('modal-edit-menu').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+        document.getElementById('modal-edit-menu').classList.add('hidden');
+        removePhoto('edit');
+    }
+</script>
 @endsection
